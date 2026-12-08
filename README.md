@@ -64,6 +64,10 @@ They are taken from the private repo's main branch with only redactions and cuts
 
 Internal hostnames, IPs, server paths, bucket names and logins are replaced with `<placeholders>`. Where a file is an excerpt, its first line says what was cut.
 
+## Related
+
+[coach-agent](https://github.com/rsokolowski/coach-agent): a hand-built tool-calling agent (an AI fitness coach) with durable turns, memory compaction, multi-provider model routing with documented model-selection case studies, spend kill switches and a simulated-user eval harness. Runnable locally in mock mode.
+
 ## Access
 
 The code is private. I'm happy to walk through it or to grant read access on request.
