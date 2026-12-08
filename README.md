@@ -31,6 +31,7 @@ All numbers come from the private repo and its GitHub project as of early Decemb
 | Commits | ~6,300 since July 2025; ~3,400 of them from agent accounts |
 | Merged PRs | 4,150+; about 790 in the last 30 days |
 | Issues closed | 1,700+ (feedback, QA rework, CI failures, follow-ups) |
+| Pictures | ~2,600 specified on self-hosted Qwen-Image since September (7,700 takes in 199 agent-written batches), after ~1,900 on Recraft and Gemini; every new picture since 2026-10-13 |
 | Rulings | 1,427 files in `docs/decisions/`: my decisions, written so agents can find them; 599 of them came from decision pages |
 | Unattended loops | issue agent (every 2 min), QA validator (every 10 min), usage review over anonymised usage data, memory compaction |
 | Course content | Work in progress: 22 courses across klasy 1–7 (maths, Polish, science, history, physics) at different stages, from live to in development; not every grade or subject is covered yet. Each course goes through generators, a 12,000-line validator, AI text layers with a separate reviewer, child-persona QA walks and a human review panel |
