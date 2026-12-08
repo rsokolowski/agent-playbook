@@ -66,11 +66,22 @@ PR → selected CI on self-hosted runners → merge to main
    → staging autodeploy of the newest green bake
    → smoke: five critical journeys, Playwright against the deployed stack
    → QA validator walks pending items
+   → rollback drill on staging (roll back to prod's build, smoke, roll forward, smoke)
    → promotion gate reads QA verdicts and smoke results, fail-closed
    → promotion to production → post-promotion smoke
 ```
 
-- **Agents never deploy** (since 2026-07-26). They may prepare a deploy decision but never run one, never run the rollback drill, never touch production from a sandbox or dev box (no route there by design).
+**Production promotes itself, continuously.** Since 2026-07-30 a cron job on the prod host (`prod_autopromote.sh`, every 15 minutes, at every slot with no time-of-day window since 2026-11-03) pulls the newest green bake and ships it when both gates pass: every QA item for that build approved, and the staging smoke run green. Since 2026-11-09 an agent's confident QA pass counts as approval, so a fix can travel from a user's feedback to production with no human step: issue → issue agent → PR → CI → merge → bake → staging → smoke → QA agent → promotion.
+
+What holds that path together is that the deploy step is a deterministic script with fail-closed gates, not a model:
+
+- **Unknown is not approved.** If staging's database can't be read, both gates count as unknown and nothing ships.
+- **A half-applied prod deploy stops the promoter** for that candidate and alerts once. Staging retries forever, because its data is disposable; prod waits for me, because it serves families.
+- **The post-promotion smoke only alerts.** It runs off the prod host as a Cloud Run job against the public site. A red result files a `type:ci env:prod` issue for the issue agent and does not roll back by itself.
+- **Off switches.** A pause file stops promotion, and a rollback adds the backed-out build to a blocked list so the next tick cannot re-ship it.
+- Failures are de-duplicated per build and step (a stuck state is one message, not 96 a day). Successful promotions are always announced.
+
+- **Agents never deploy** (since 2026-07-26). No model holds deploy rights: agents may prepare a deploy decision but never run one, never run the rollback drill, never touch production from a sandbox or dev box (no route there by design). Production still changes continuously, through the gated promoter above.
 - **Rollback is one command for me.** It also blocks automatic promotion until I lift the block.
 - **Deploys must be invisible to families using the app** (2026-11-09). A promotion's seeding slowed a child's hub 2–5×, so deploy work is throttled, skipped when its inputs are unchanged, and a new backend is warmed before it takes traffic. Time windows were rejected, because they accept that a deploy hurts whoever is using the app.
 - **Data fixes ship as scripts.** A data change ships as an idempotent post-deploy script, never a manual production query. Recorded scripts are append-only.
