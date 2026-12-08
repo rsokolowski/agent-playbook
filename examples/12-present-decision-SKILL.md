@@ -35,8 +35,8 @@ Two hosts, two audiences (design
 
 - **`<owner-review-host>` is the owner's.** The default `build` on a dev
   box lands there (Access: the owner only). Any page holding a child's or a
-  user's personal data — prod feedback screenshots, session-review material
-  (a visitor's click path, replays, account data), photos of any family,
+  user's personal data — prod feedback screenshots, usage-review material
+  (anonymised usage data, account data), photos of any family,
   the owner's included — is built this way and never goes to the shared
   host, whoever asked for it.
 - **`<shared-review-host>` is the shared section** (Access: the

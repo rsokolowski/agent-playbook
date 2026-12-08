@@ -32,7 +32,7 @@ The whole procedure is a 1,973-line playbook for delivering a grade-level course
 7. **QA items on staging.** A PR that changes a user-visible flow declares one walk item. The QA validator agent walks it on the deployed staging build, and a confident PASS is the approval ([06](06-unattended-loops-and-gates.md)).
 8. **After shipping:**
    - a grade-audit skill (variety, widget fit, answer giveaways, hints, pictures, text);
-   - a usage review that reads real children's sessions (pseudonymised, with free text cut to bounds) and files fixes without me as a gate;
+   - a usage review over anonymised usage data that files fixes without me as a gate;
    - my own read of AI texts after release.
 9. **My review in the admin panel.** It is last and never mandatory: "No pool change or PR requires a review, no CI check gates on reviews, and no LLM is involved in the admin review content check" (ruling of 2026-11-19).
 
@@ -68,4 +68,4 @@ Why my review is optional and still the most valuable step: every layer above it
 
 ### Throughput
 
-Since verdicts moved into git on 2026-11-17 there have been about 2,200 "done" verdicts in about 11 active review hours. The median gap between consecutive verdicts is about 4 seconds. This is from the timestamps in the per-pool verdict files; I did most of the review, and the volunteer contributor did about a third. For a case that passed all the layers above, a few seconds is usually what a confident human look takes, and it is what the panel was built for.
+Since verdicts moved into git on 2026-11-17 there have been about 2,200 "done" verdicts in about 11 active review hours. The median gap between consecutive verdicts is about 4 seconds. This is from the timestamps in the per-pool verdict files. For a case that passed all the layers above, a few seconds is usually what a confident human look takes, and it is what the panel was built for.

@@ -32,7 +32,7 @@ All numbers come from the private repo and its GitHub project as of early Decemb
 | Merged PRs | 4,150+; about 790 in the last 30 days |
 | Issues closed | 1,700+ (feedback, QA rework, CI failures, follow-ups) |
 | Rulings | 1,427 files in `docs/decisions/`: my decisions, written so agents can find them; 599 of them came from decision pages |
-| Unattended loops | issue agent (every 2 min), QA validator (every 10 min), usage review, session review, memory compaction |
+| Unattended loops | issue agent (every 2 min), QA validator (every 10 min), usage review over anonymised usage data, memory compaction |
 | Course content | 8 grades × several subjects. Each course goes through generators, a 12,000-line validator, AI text layers with a separate reviewer, child-persona QA walks and a human review panel |
 
 ## Principles
