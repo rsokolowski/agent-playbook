@@ -16,8 +16,6 @@ That is about 2.9 takes per Qwen picture: overgeneration for a pick, which free 
 
 Human review stays the last step, and it is fast because the agents prepare it. In one klasa-2 pass I cleared 221 pictures: 171 kept, 35 swapped for another take, 15 sent back for a redraw.
 
-The same GPU service also runs one live product feature. **Photo avatars** let a parent in an allow-listed family turn a cropped photo into two house-style avatar candidates in about half a minute. Prod calls the service only while a health check passes and otherwise shows the option as unavailable. The photo is never stored, on prod or on the GPU host. Requests are capped per family per day.
-
 ## Evolution
 
 | Date | Change | Why |
