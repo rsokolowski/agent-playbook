@@ -119,7 +119,8 @@ CLAUDE_ARGS=(-p "${PROMPT}" --model "${RUN_MODEL}"
     # superpowers is project-enabled for interactive cloud sessions; an
     # unattended run must not load its workflow-injection hooks
     --settings '{"enabledPlugins":{"superpowers@claude-plugins-official":false}}'
-    --dangerously-skip-permissions)
+    # (permission-mode flags cut from this excerpt)
+    )
 if [[ "${ISSUE_AGENT_OUTPUT_FORMAT}" == "stream-json" ]]; then
     CLAUDE_ARGS+=(--output-format stream-json --verbose)
 fi

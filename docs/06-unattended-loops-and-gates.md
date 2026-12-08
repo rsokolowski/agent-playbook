@@ -71,7 +71,7 @@ PR → selected CI on self-hosted runners → merge to main
    → promotion to production → post-promotion smoke
 ```
 
-**Production promotes itself, continuously.** Since 2026-07-30 a cron job on the prod host (`prod_autopromote.sh`, every 15 minutes, at every slot with no time-of-day window since 2026-11-03) pulls the newest green bake and ships it when both gates pass: every QA item for that build approved, and the staging smoke run green. Since 2026-11-09 an agent's confident QA pass counts as approval, so a fix can travel from a user's feedback to production with no human step: issue → issue agent → PR → CI → merge → bake → staging → smoke → QA agent → promotion.
+**Production promotes itself, continuously.** Since 2026-07-30 a cron job on the prod host (`prod_autopromote.sh`, every 15 minutes, at every slot with no time-of-day window since 2026-11-03) pulls the newest green bake and ships it when both gates pass: every QA item for that build approved, and the staging smoke run green. Since 2026-11-09 an agent's confident QA pass counts as approval, so a fix can travel from an issue to production with no human step: issue → issue agent → PR → CI → merge → bake → staging → smoke → QA agent → promotion.
 
 What holds that path together is that the deploy step is a deterministic script with fail-closed gates, not a model:
 
