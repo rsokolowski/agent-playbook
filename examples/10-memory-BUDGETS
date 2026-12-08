@@ -1,0 +1,67 @@
+# Full file: source automation/memory/BUDGETS in the private Umiesz repo, as of 2026-09-23.
+# Agent-memory files and their byte budgets. One line per file:
+#   <repo-relative path> <soft budget> <hard budget>
+# soft: the issue agent's run_once.sh turns the next cycle into a compaction
+#       cycle (Opus, .claude/skills/compact-agent-memory) once a file is over it
+#       (`check_schema.py --soft`).
+# hard: backend/tests/test_agent_memory_budget.py fails, so a PR cannot push a
+#       file past it (`check_schema.py`). Hard = 1.5 x soft, on purpose:
+#       compaction has a full cycle of headroom before anyone's PR goes red.
+# Parsers: automation/memory/check_schema.py (validates), the awk in
+# .github/workflows/tests.yml and the one in automation/issue-agent/gh.sh
+# (column 1 only) — keep lines to <path> <soft> <hard>.
+# Bytes are not the only pair: check_schema.py holds the same soft/hard split
+# for the SHAPE rules (signature row 260 soft / 320 hard, row count, rule
+# count, trap length). Never set a soft trigger equal to its hard cap — that
+# is the 2026-09-08 red, where a routine row edit failed the build with no
+# compaction cycle in between.
+# One shape rule is hard WITHOUT a soft twin, on purpose: a NEW playbook trap
+# is capped at 400 chars (MAX_NEW_TRAP_CHARS, owner ruling 2026-09-09,
+# art-audit WORKPLAN rule 87). It is not a growth signal to compact later —
+# the cap applies as the trap is written, and both gates (gh.sh mint-followup
+# via automation/memory/trap_gate.py, check_schema.py --base in CI) tell the
+# writer to fold or cut. Existing traps keep growing under the 2500 soft one.
+# 96 KB is ~25k tokens: read whole at the start of every cycle without
+# crowding out the work. The 2026-09-07 rewrite landed both files at 60-80%
+# of soft, which is the intended post-compaction level.
+#
+# PATTERNS.md is 80 KB since 2026-09-18, when the settled-signature ledger
+# moved to PATTERNS_SETTLED.md. 96 KB had stopped meaning "what a cycle
+# reads": 34 KB of it was an append-only slug history no cycle reads whole,
+# so compaction fired every ~2 days (3 cycles in the week to 09-18) and could
+# not reach its own 80%-of-soft target — PR #1390 landed at 90.8% and said so,
+# escalating the budget as an owner call. With the ledger out, the file is
+# ~55 KB after a compaction and ~3.3 KB/day of growth, so 80 KB is ~4 clear
+# days per cycle and the 64 KB target sits ~10 KB above the structural floor
+# (active rows + hypotheses + ~30 KB of rules). Do not trim it further without
+# cutting that floor first: a soft budget below what compaction can reach
+# burns both MEMORY_COMPACTION_MAX_ATTEMPTS and escalates to the operator
+# every time, which is the failure this budget exists to prevent.
+#
+# PLAYBOOK.md is 112 KB since 2026-09-20, when §4 "Driving exercises" moved to
+# PLAYBOOK_DRIVING.md. Two compaction cycles the same day (PR #1654 landed at
+# 97 485 B, PR #1696 at 97 927 B) each recovered only ~1.3 KB and said in their
+# bodies why: the file is at its density floor (~97 KB pre-split; ~57 KB of it is
+# 135 write-once traps at ~430 B each) and grows ~1.7 KB/day, so a 96 KB soft
+# budget re-fired compaction every half day and its own 80 %-of-soft target was
+# ~16 KB below anything compaction could reach. With §4 out, the floor is ~77 KB:
+# 112 KB soft puts the 80 % target at ~90 KB, ~13 KB clear of the floor, which is
+# about a week of growth per cycle. Hard stays 1.5x (168 KB). Do not cut it back
+# without cutting the floor first (settle old traps to one-line pointers) — a soft
+# budget under the reachable floor is the burn-and-escalate loop described above.
+#
+# PLAYBOOK_DRIVING.md is the second file here that is NOT read whole: the
+# validator greps or opens it for the one widget it is driving or the answer-key
+# recipe it needs. 64 KB soft against ~21 KB today is room for the selector tables
+# to follow the widget set, not a growth allowance for prose; it is listed so it
+# joins the memory-only CI allow-list (column 1) and the hard-budget test.
+#
+# PATTERNS_SETTLED.md is likewise NOT read whole by a cycle — it is grepped. Its budget is therefore an order of magnitude looser and only
+# bounds what the repo carries: at ~1.3 KB/day it asks for a compaction pass
+# (drop the `where`/consequence of old lines, never a slug) about twice a
+# year. It is listed here so it is in the memory-only CI allow-list
+# (tests.yml `changes` reads column 1) and under the hard-budget test.
+docs/feedback-agent/PATTERNS.md	81920	122880
+docs/feedback-agent/PATTERNS_SETTLED.md	196608	294912
+automation/qa-validator/PLAYBOOK.md	114688	172032
+automation/qa-validator/PLAYBOOK_DRIVING.md	65536	98304
