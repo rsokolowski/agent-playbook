@@ -4,7 +4,7 @@
 
 I work in Claude Code sessions: on my desktop, or from my phone through remote-controlled dev boxes. A session is an Opus orchestrator. It plans, decides design, delegates and reviews.
 
-Every session loads the same 101-line `CLAUDE.md` ([examples/01](../examples/01-CLAUDE.md)). It is a contract more than documentation:
+Every session loads the same 101-line `CLAUDE.md` ([examples/11](../examples/11-CLAUDE.md)). It is a contract more than documentation:
 
 - "You are the owner and long-term maintainer of this codebase." This line was added on 2026-11-12, taken from Anthropic's own prompting guidance. Told nothing about ownership, a model adds code beside existing code; told the code is its own, it consolidates.
 - Look up my rulings before any choice, and record a new one in the same PR.
@@ -13,7 +13,7 @@ Every session loads the same 101-line `CLAUDE.md` ([examples/01](../examples/01-
 - Which model does what, and at what effort.
 - Pointers, not prose. Shell rules are enforced by a hook. Incident history lives in git, not in the file every session loads.
 
-A rule that could be a check becomes a check ([`2026-10-03-agent-only-repo`](../examples/03-rulings/2026-10-03-agent-only-repo.md)). The November 2026 process audit found the instruction files at 30 KB at the root plus 43 KB in the subtrees, so they were trimmed again.
+A rule that could be a check becomes a check ([`2026-10-03-agent-only-repo`](../examples/08-rulings/2026-10-03-agent-only-repo.md)). The November 2026 process audit found the instruction files at 30 KB at the root plus 43 KB in the subtrees, so they were trimmed again.
 
 ## Rulings and decision pages
 
@@ -27,7 +27,7 @@ A file in `docs/decisions/` that binds every later session and beats prose anywh
 - **one line of ruling** (at most 280 characters);
 - **a short body:** my words, verbatim where possible, and the evidence.
 
-`scripts/decisions.py` ([examples/03](../examples/03-decisions.py)) has these commands:
+`scripts/decisions.py` ([examples/08](../examples/08-decisions.excerpt.py)) has these commands:
 
 - `search`: ranked, policy first;
 - `list`: active policies only;
@@ -35,23 +35,23 @@ A file in `docs/decisions/` that binds every later session and beats prose anywh
 - `check`: CI validation;
 - `new` / `record`: drafts a ruling from a decision page's parsed answer.
 
-There are 1,427 rulings, of two kinds:
+There are 1,444 rulings, of two kinds:
 
 - **policy** binds work across features: a process, a model choice, a rule for an age band;
 - **pick** is one label, layout, asset or content choice for one subject. It is recorded once and never restated in docs.
 
-Most are picks. Superseded rulings stay, with `superseded_by`, so the trail of re-evaluation is readable (65 so far). Six real ones are in [examples/03-rulings/](../examples/03-rulings/).
+Most are picks. Superseded rulings stay, with `superseded_by`, so the trail of re-evaluation is readable (65 so far). Five real ones are in [examples/08-rulings/](../examples/08-rulings/).
 
 ### Decision page
 
-When an agent needs me to look or listen, `present-decision` ([examples/12](../examples/12-present-decision-SKILL.md)) works like this:
+When an agent needs me to look or listen, `present-decision` ([examples/08](../examples/08-present-decision-SKILL.excerpt.md)) works like this:
 
 - The agent writes a small JSON manifest and the builder renders one static page. The agent writes no markup and never reads the page back.
 - It hands me one link and carries on with work that does not depend on the answer.
 - I click through and paste a block back into the chat, which the builder parses. A page of kind `ruling` or `choice` becomes ruling files.
 - Pages holding personal data go only to the owner-only host. Others can go to a host the contributor can open too.
 
-599 of the 1,427 rulings came from pages, 637 from chat.
+599 of the 1,444 rulings came from pages, 637 from chat.
 
 ## Lanes: Opus decides, GLM implements, Opus reviews
 
@@ -74,7 +74,7 @@ Measured lane budgets from the course playbook:
 
 ## Evaluations set the routing, and get re-run
 
-The routing above is not taste. [examples/04](../examples/04-external-coding-models-evaluation.md) is the evaluation behind it.
+The routing above is not taste. [examples/03](../examples/03-external-coding-models-evaluation.excerpt.md) is the evaluation behind it.
 
 The September run compared GLM-5.3-flash, muse-spark and a local Qwen3.8-27B:
 
@@ -140,7 +140,7 @@ The decision doc says it is re-run when either model ships a new version.
 
 ## Agents land their own PRs
 
-"Delivered" means merged ([`2026-10-28-agents-land-their-prs`](../examples/03-rulings/2026-10-28-agents-land-their-prs.md)):
+"Delivered" means merged ([`2026-10-28-agents-land-their-prs`](../examples/08-rulings/2026-10-28-agents-land-their-prs.md)):
 
 - Right after `gh pr create` the session runs `scripts/pr_land.py` in the background. It arms auto-merge and wakes the session on merge, red CI, conflict or timeout, with next steps.
 - A **Stop hook** blocks ending a turn while a PR the session touched is open, not held and unwatched.

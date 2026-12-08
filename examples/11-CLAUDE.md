@@ -1,4 +1,4 @@
-<!-- Full file: source `CLAUDE.md` in the private Umiesz repo, as of 2026-12-04. Hostnames, internal paths and logins redacted. -->
+<!-- Full file: source `CLAUDE.md` in the private Umiesz repo, origin/main 8bc60efa4e (2026-12-08). Hostnames, internal paths and logins redacted. -->
 
 # CLAUDE.md
 
@@ -8,7 +8,7 @@ Umiesz: learning for Polish children. FastAPI, SQLAlchemy, PostgreSQL, React 19,
 
 ## Domain
 
-- **Cases** are defined once in pools and reused across exercises; progress is per case and applies everywhere. Exercise config: `session_config` / `adaptive_config` JSON columns, selection in `exercise_cases` (`docs/ADR-001-EXERCISE-CONFIG-MIGRATION.md`). Training drills (kartkówki) are review-only views over topic pools, never case banks (`docs/TRAINING_DRILLS_INHERITED_VIEWS_DESIGN.md`).
+- **Cases** are defined once in pools and reused across exercises; progress is per case and applies everywhere. Exercise config: `session_config` / `adaptive_config` JSON columns, selection in `exercise_cases` (`docs/ADR-001-EXERCISE-CONFIG-MIGRATION.md`). Review drills are retired (`2026-12-07-review-drills-retired`): multi-pool views reuse topic pools, never case banks, and quiz-only cases (`tiers: ["kartkowka"]`) are served only by the dział mix (`docs/TRAINING_DRILLS_INHERITED_VIEWS_DESIGN.md`).
 - Content (courses, exercises, pools, prizes) is global and admin-managed; users, progress and earned prizes are family-scoped, points per user. Children never self-register: a parent creates them, or a verified teacher creates a seat (`2026-10-24-teacher-seats-without-parent`). Adaptive learning is always on (NEW → HARD → MEDIUM → EASY).
 - **Roles are UPPERCASE everywhere** (`PLATFORM_ADMIN`, `PARENT`, `CHILD`); another case breaks auth, routing and types.
 - Security: role-checked JWT, rate limits, audit log, Pydantic at every entry, no `dangerouslySetInnerHTML` (`docs/EXERCISE_SYSTEM_SECURITY.md`). YAGNI: ~1000 families and exercises — plain CRUD, client-side filtering, no CDN or caches; <200 ms API.

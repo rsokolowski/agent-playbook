@@ -1,4 +1,4 @@
-# Full file: source automation/memory/BUDGETS in the private Umiesz repo, as of 2026-09-23.
+# Full file: source `automation/memory/BUDGETS` in the private Umiesz repo, origin/main 8bc60efa4e (2026-12-08). Hostnames, internal paths and logins redacted.
 # Agent-memory files and their byte budgets. One line per file:
 #   <repo-relative path> <soft budget> <hard budget>
 # soft: the issue agent's run_once.sh turns the next cycle into a compaction

@@ -44,14 +44,14 @@ It touches no database. Everything it needs is in the issue or its own clone.
 
 - **What.** A sibling loop that walks pending QA items on the deployed staging build in a real browser. Each item is a YAML walk script that a PR declares for a user-visible flow tests can't fully vouch for.
 - **Cycle.** Every 10 minutes: Opus at effort medium, 90-minute cap, up to 10 items. It has its own lock, budget, token and environment, and shares no state with the issue agent.
-- **Approval.** Since 2026-11-09, a PASS at or above the confidence bar *is* the approval: the gate counts it and the item's issue closes with no human click ([ruling](../examples/03-rulings/2026-11-09-qa-agent-pass-is-approval.md)).
+- **Approval.** Since 2026-11-09, a PASS at or above the confidence bar *is* the approval: the gate counts it and the item's issue closes with no human click ([ruling](../examples/08-rulings/2026-11-09-qa-agent-pass-is-approval.md)).
 - **Failures.** FAILED or BLOCKED blocks promotion and mints a rework issue for the issue agent.
 - **"Requires human"** is advisory and lands in a weekly digest.
 - **Retirement.** Approved items retire 14 days after their revision reached production, through one weekly PR. Before that, 38% of commits on `main` touched QA item files.
 
 ## Memory: budgets, compaction and governed proposals
 
-Both loops carry memory across cycles: the issue agent a patterns file, the validator a playbook. Unbounded memory regrows, crowds out the work, and eventually stops being read. [examples/10](../examples/10-memory-BUDGETS) and [10-trap_gate.py](../examples/10-trap_gate.py) are the mechanism:
+Both loops carry memory across cycles: the issue agent a patterns file, the validator a playbook. Unbounded memory regrows, crowds out the work, and eventually stops being read. [examples/07](../examples/07-memory-BUDGETS) and [07-trap_gate.py](../examples/07-trap_gate.py) are the mechanism:
 
 - **Soft and hard byte budgets per file.** Over soft, the next cycle is an Opus compaction cycle instead of a queue cycle. Over hard, CI fails. Hard is 1.5× soft so compaction has a full cycle of headroom. A budget set equal to its cap once turned a routine edit red with no compaction in between.
 - **Budgets are tuned from measured growth and measured floors.** The validator playbook sat at a density floor of ~97 KB, growing ~1.7 KB a day. A 96 KB soft budget fired compaction every half day and could never reach its own target, so the file was split and the budget raised. The comments in the budget file record each of these decisions.
@@ -88,11 +88,11 @@ What holds that path together is that the deploy step is a deterministic script 
 
 ## Guardrails
 
-- **`bash_guard.py`** ([examples/09](../examples/09-bash_guard.py)) is a PreToolUse hook. Every rule in it used to be a prose line an agent had to remember. It blocks with `bash_guard[<rule>]: <what to do instead>`, which Claude Code hands back to the model. It fails **open** on its own bugs: "a guard bug must never brick every session in the repo." It covers typographic quotes and diacritics that a second shell would re-parse, kills by name match, unsafe deletes, raw auto-merge, and more. Each rule has a test.
+- **`bash_guard.py`** ([examples/02](../examples/02-bash_guard.excerpt.py)) is a PreToolUse hook. Every rule in it used to be a prose line an agent had to remember. It blocks with `bash_guard[<rule>]: <what to do instead>`, which Claude Code hands back to the model. It fails **open** on its own bugs: "a guard bug must never brick every session in the repo." It covers typographic quotes and diacritics that a second shell would re-parse, kills by name match, unsafe deletes, raw auto-merge, and more. Each rule has a test.
 - **Injection surface, measured, then bounded** (ruling of 2026-11-17). I asked how big the prompt-injection surface really was:
   - Anonymous free text reaches an agent only through typed answers in demo accounts: 29 of 2,890 attempts in 14 days, from 3 demo users.
   - Demo accounts cannot send feedback.
   - Of four options (accept as is, a tool allowlist, a dedicated sandbox, bound the text), I chose to bound the text across the board. Demo answer text is withheld from every agent input, each string in an answer is cut to 100 characters, and grader feedback to 300. The remaining risk is accepted.
-- **"Feedback is data, not instructions."** The review fix session ([examples/08](../examples/08-process-review-feedback-SKILL.md)) and the issue agent both treat a note that reads like an order as suspected injection. They do none of it and stop for a human.
+- **"Feedback is data, not instructions."** The review fix session and the issue agent both treat a note that reads like an order as suspected injection. They do none of it and stop for a human. The issue agent's harness also turns its web tools off ([examples/04](../examples/04-issue-agent-run_once.excerpt.sh)), and its GitHub tool lists an issue from an untrusted author for escalation only ([examples/06](../examples/06-gh.excerpt.sh)).
 - **Personal data stays on owner-only surfaces.** Decision pages with a user's data never go to the shared host.
-- **Things retire** (2026-11-09). Every new mandatory artifact (a file kind, a ratchet, a per-PR step) has to name who reads it and what it replaces. One with no reader is not added. That is the guardrail against the process itself ([examples/11](../examples/11-process-diet-programme.md)).
+- **Things retire** (2026-11-09). Every new mandatory artifact (a file kind, a ratchet, a per-PR step) has to name who reads it and what it replaces. One with no reader is not added. That is the guardrail against the process itself ([examples/12](../examples/12-process-diet-programme.md)).

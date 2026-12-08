@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Full file: source automation/memory/trap_gate.py in the private Umiesz repo, as of 2026-09-09. Internal hostnames, paths and logins redacted.
+# Full file: source `automation/memory/trap_gate.py` in the private Umiesz repo, origin/main 8bc60efa4e (2026-12-08). Hostnames, internal paths and logins redacted.
 """Refuse a playbook proposal whose NEW trap is over the size cap.
 
     python3 automation/memory/trap_gate.py --body-file <proposal> [--playbook <PLAYBOOK.md>]

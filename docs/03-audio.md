@@ -11,7 +11,7 @@ That is tens of thousands of clips: the older eleven_v3 corpus alone is about 68
 
    Credits are not a gate: "I top up elevenlabs and you should not worry about credits." A dry run is a content-leak check, not a budget question for me.
 3. **Synthesis** with a per-persona voice and model, with a wire prefix that fixes the accent (below). Every clip is loudness-normalised: −16 LUFS for teacher voices, −19 for the mascot (2026-10-06).
-4. **Whisper round-trip on 100% of clips** ([examples/05](../examples/05-audio-whisper-audit.excerpt.md)). Whisper large-v3 runs on the self-hosted GPU service. The transcript is normalised and diffed against the expected text with a 0.85 similarity threshold.
+4. **Whisper round-trip on 100% of clips**. Whisper large-v3 runs on the self-hosted GPU service. The transcript is normalised and diffed against the expected text with a 0.85 similarity threshold.
 
    Normalising here means case-folding, stripping punctuation and tag words, expanding digits Whisper wrote as figures into Polish words, and folding dates and Roman numerals. That normaliser is now at version 24. Each version is a dated, documented change to what the comparison forgives. Several came from my rulings on a listening page, such as counting a heard "XXI" as matching "dwudziesty pierwszy" ("twenty-first").
 5. **Automatic repair for known failure shapes.** A doubled word gets exactly one fresh take, re-checked at once; a still-doubled one goes to my page (2026-10-22).
@@ -25,7 +25,7 @@ That is tens of thousands of clips: the older eleven_v3 corpus alone is about 68
 | 2026-08-07 | Every clip needs an explicit per-case approval on a staging review page before a child hears it. (The page was never built.) |
 | 2026-08-13 | No separate page: marking a case "done" in the admin review panel approves content, rendering and audio together. |
 | 2026-08-17 | A clip whose Whisper round-trip is ok is published without any human step. "The owner's human gate is spent on Whisper mismatches only." The agent never approves a mismatch itself. |
-| 2026-10-29 | "audio approval thing is obsolete. all audio is approved by default and I review only whisper mismatches (there are none)." The review panel opens muted; "done" approves content and look only ([ruling](../examples/03-rulings/2026-10-29-review-done-not-audio-approval.md)). |
+| 2026-10-29 | "audio approval thing is obsolete. all audio is approved by default and I review only whisper mismatches (there are none)." The review panel opens muted; "done" approves content and look only (ruling `2026-10-29-review-done-not-audio-approval`). |
 | 2026-11-09 | QA items that asked a human to "listen to the clip" (about 121 of 222 asks in a month) stop asking. Audio questions go to the audio gate (Whisper plus my ear on mismatches). |
 
 ## Failure modes found and the rule each produced
@@ -58,7 +58,7 @@ Until 2026-09-28 a Whisper mismatch automatically bought a re-take on a cheaper,
 A weak transcriber was paying to make children hear worse audio. Today a mismatch buys nothing; it takes the line off the air until I rule. So a false mismatch now costs my attention and leaves a child without a clip. That is why:
 
 - **The transcriber is large-v3, never `small`**, and a weaker model's verdict never overrides a stronger one's. Every verdict is stamped with the model and engine that made it, and a pass never mixes them.
-- **A new transcriber is judged by its flip rate:** how many clips that pass today it would turn into mismatches. Catching more true errors is not the measure. The bench ([examples/05-tts_qa_bench.py](../examples/05-tts_qa_bench.py)) draws a seed-pinned, stratified sample of currently-ok clips plus the clips in my queue. It runs every candidate on the same sample and runs a control in the same session, because the stored verdicts were made by a mix of models.
+- **A new transcriber is judged by its flip rate:** how many clips that pass today it would turn into mismatches. Catching more true errors is not the measure. The bench (`tts_qa_bench.py`, in the private repo) draws a seed-pinned, stratified sample of currently-ok clips plus the clips in my queue. It runs every candidate on the same sample and runs a control in the same session, because the stored verdicts were made by a mix of models.
 - **Escalation is ordered cheapest first**, with my ear last.
 
 The same shape shows up elsewhere in this repo. A gate that cries wolf costs the scarce resource, which is my attention, and teaches everyone to click through.

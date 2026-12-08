@@ -1,4 +1,4 @@
-<!-- EXCERPT: source `.claude/skills/generate-assets/SKILL.md` in the private Umiesz repo, as of 2026-12-01. Kept: header and rules (lines 1-73), "Inspecting a take" (102-219) and the first ~25 entries of the 87-entry lessons log (221-328). Cut: the provider runbook for the self-hosted GPU service (74-101), the remaining lessons and the SVG redraw workflow (329-812). Hostnames redacted. -->
+<!-- EXCERPT: source `.claude/skills/generate-assets/SKILL.md` in the private Umiesz repo, origin/main 8bc60efa4e (2026-12-08). Kept: the front matter, "Inspecting a take" (lines 102-220) and the first 10 entries of the lessons log (lines 221-292). Cut: provider table and runbook (lines 10-101), the remaining lessons and the SVG redraw workflow (lines 293-812). Hostnames, internal paths and logins redacted. -->
 
 ---
 name: generate-assets
@@ -10,71 +10,7 @@ description: Use when asked to generate images/art/logo/mascot/decorative assets
 Batch image generation. Design: `docs/GRAPHICS_AND_VOICE_RESEARCH.md` §3+§5,
 spec `docs/superpowers/specs/2026-07-27-image-generation-tooling-design.md`.
 
-## How
-
-    cd backend && source venv/bin/activate
-    pip install -r requirements-assets.txt   # once: google-genai. Re-running `pip install -r requirements.txt` afterwards downgrades pydantic and breaks it — reinstall this file if so.
-    python scripts/assets/generate_images.py scripts/assets/<batch>.yaml --dry-run   # ALWAYS first: shows image count + $ cost
-    python scripts/assets/generate_images.py scripts/assets/<batch>.yaml --grid      # generate + review grid
-
-Open `scripts/assets/output/<name>/index.html` to review.
-
-## Rules
-
-- **Always `--dry-run` first** and sanity-check the cost before a real run.
-- Keys: `GPU_API_*` for Qwen (see below); `GEMINI_API_KEY`, `RECRAFT_API_KEY` in `backend/.env` (auto-loaded) for the legacy providers.
-- Re-runs are free: unchanged entries are skipped via `manifest.json` hash-cache; `--force` regenerates; `--only id1,id2` limits scope.
-- **Commit batch YAML specs; never commit `output/` binaries.** Keepers are manually copied to `frontend/public/`.
-- **A named recurring character goes through the cast** (the five children, mama, tata). List it (`cast: [tomek]`) and name it in the prompt; never describe its hair and clothes by hand. The look and its sheet live in `backend/scripts/assets/cast.yaml` (sheets in `backend/scripts/assets/refs/cast/`); the CLI refuses a new picture whose prompt or id names a cast member it does not list (any form, any case). A namesake who is someone else (Adam Mickiewicz, Ali Baba) is declared with a reason: `not_cast: {adam: Adam Mickiewicz the poet}`. A child grows up with the grades (ruling `2026-11-27-recurring-characters-age-with-grade`): every new picture of a child names its `grade` (entry or batch; the CLI refuses one without), and a grade the child has no look for is refused (every child has an approved look for klasy 1–8; a new child gets its older looks progressed from its approved sheet and picked by the owner). To draw a scene from a child's sheet, write `canvas: <id>` (that member's sheet for the grade becomes `<image1>`), never the sheet's path. Rules: `docs/GPU_SERVICES.md` §3, "Recurring characters".
-- Never put text/letters in prompts — wordmarks are live typography (see research doc §3, "never render Polish text").
-- The audience is Polish children: prompts should draw on their everyday world (Polish landscapes and realia, plain coins without denominations) and avoid US/UK-coded props (yellow school buses, dollar signs, Halloween/Thanksgiving motifs).
-- The Imagen 4 family is retired by Google (404 "no longer available to new users") — do not add it back.
-
-## Which model
-
-**New pictures, hub card art included, are drawn with `qwen-image` on the
-shared gpu-services API** (ruling `2026-10-13-all-pictures-gpu-service`).
-Gemini and Recraft are no longer card-art providers for new work. The card
-recipe (band prefixes, entry fields, owner pick) is in
-`docs/course-playbook/PHASE3B_CARD_ART.md` „New cards on Qwen-Image”. The
-Gemini and Recraft rows below explain how already-shipped art was drawn.
-
-| model | $/img | reach for it when |
-|---|---|---|
-| `gemini-flash-image` | 0.04 | default raster; returns JPEG |
-| `gemini-3-pro-image` | 0.134 | **reference-driven work** with more than three references (`qwen-image` takes at most 3); for the mascot, `qwen-image` replaced it 2026-09-21 |
-| `recraft-raster` (V3) | 0.04 | legacy card art (shipped Shell-A sets): warm children's-book illustration, style-locked via `digital_illustration` |
-| `recraft-svg` (V3) | 0.08 | V3 vector |
-| `recraft-v41-raster` | 0.035 | flat editorial/geometric raster — pictograms, UI spot art. **Not card art** |
-| `recraft-v41-svg` | 0.08 | **best text-to-vector we have**: clean paths, flat solid fills, few nodes |
-| `qwen-image` | 0.00 | **Qwen-Image-2.1 on the shared gpu-services API** (home GPU server) — **the mascot provider** (owner verdict 2026-09-21: 8/8 consistent re-poses off `brand/mascot-hello.png` as `<image1>`), RGBA output — **the provider for all new pictures and card art** (ruling `2026-10-13-all-pictures-gpu-service`). Needs the `GPU_API_*` env; see below |
-
-Both Recraft generations stay selectable on purpose — V4.1 is a **different
-aesthetic, not an upgrade**. Measured 2026-08-19 on six shipped card prompts and
-six object silhouettes (`probe_card_models.py`, and an SVG-provider probe that has since left the tree):
-
-- **V4.1 vector clearly beats V3 vector.** V3 draws etched, gradient-shaded
-  engravings; V4.1 draws flat solid shapes that survive the house palette.
-- **V4.1 raster loses on card art.** V4/V4.1 **reject the `style` parameter
-  outright** (HTTP 400 `"Recraft V4.1 doesn't support style
-  'digital_illustration'"`), so the style vocabulary that steers every card
-  batch is gone and only prompt words remain — the result is flat editorial
-  illustration where the brief says warm children's-book, and prompt fidelity
-  drops (two heaps of apples merge into one; a ruled-line scroll loses its
-  lines). **Do not re-bake `frontend/public/exercise-art/` on V4.1.**
-- Recraft V4.1 always emits an **opaque full-canvas background plate** as its
-  first path — strip it before shipping anything that must be transparent.
-- Custom `style_id` references (train a style from your own images) are a **V3-only**
-  Recraft feature, so "newer model" and "locked house style" are mutually
-  exclusive at the vendor. **Not wired into this tooling at all** — `Entry` has
-  no `style_id` field and `load_batch` ignores unknown keys, so putting one in a
-  YAML entry is silently dropped and you pay for a default-style batch. Adding
-  it means a spec field plus a `_recraft` body key, V3 entries only.
-- V4.1 Pro (`recraftv4_1_pro`) is deliberately **not** wired up: it deepens the
-  same aesthetic, rejects 1024×1024 (needs 2048×2048) and bills $0.21.
-
-
-[... provider runbook for the self-hosted GPU service cut ...]
+[... cut: how to run a batch, rules, provider table and runbook ...]
 
 ## Inspecting a take
 
@@ -267,41 +203,5 @@ live in `docs/GPU_SERVICES.md` §5–7.
   belongs to objects and landscape; at most one or two people, drawn large,
   and the face sentence only on prompts that have a person.
   (2026-10-11, reveal-pictures page)
-- **Unasked animals come out weird.** Scenes gained hedgehogs, foxes, rabbits
-  and strange half-animals the prompt never named. Name the animals you want
-  (one or two, real species); list the rest in `negative_prompt` at
-  `cfg: 4`, since cfg 1 ignores it. (2026-10-11, reveal-pictures page)
-- **Teeming creatures read as creepy.** An ant-colony cut-away and a
-  Nutcracker army were ruled "creepy". Avoid swarms, insect close-ups and
-  rows of identical figures; choose a calmer subject for the same idea.
-  (2026-10-11, reveal-pictures page)
-- **For scenes the owner prefers cfg 4.** The cfg 4 + `negative_prompt`
-  redraws (brighter, flatter, fewer stray figures) were ruled "nicer" than
-  the accepted cfg 1 paintings, and the whole reveal set was redrawn to
-  match. Draw full scenes at cfg 4 with a negative prompt from the start;
-  cfg 1 stays for mascot edits. (2026-10-11, reveal-pictures-redo)
-- **Fairy tales get modern props.** "A road towards a castle" drew asphalt
-  with lane markings in every take of Puss in Boots. For a period scene,
-  name the period surface ("old dirt track with wheel ruts", "horse-drawn")
-  and put `asphalt, road markings, car` in `negative_prompt`.
-  (2026-10-11, reveal-pictures-restyle)
-- **Sparse object subjects summon onlookers.** At cfg 4 a pipe junction and
-  an empty interview table each grew people in 6 of 6 takes, even with
-  people words in `negative_prompt`. Hands-only compositions, or a close
-  view where the object fills the card edge to edge, stopped it (2 of 106
-  redraw takes had a stray person). (2026-10-18, polski7-card-batch)
-- **Thin long subjects vanish at card size.** A taut string across a wide
-  horizontal composition became a hairline that disappeared at 100 px after
-  the trim. Put the subject on the diagonal and make the cord thick.
-  (2026-10-19, polski7-card-redraws)
-- **A redraw needs a new subject, not a new take.** Three takes of the same
-  idea for a rejected card were answered „none”. Three different subjects
-  were answered at once. (2026-10-19, polski7-card-czytam-v3)
-- **A chrysalis grows eyes.** "A pale green butterfly chrysalis" came back
-  with dark segment marks that read as a pair of eyes (4/4, ruled "creepy").
-  Describe a faceless shape only ("smooth, shaped like a small green pear,
-  evenly coloured, plain surface") and put `eyes, face, spots, dots` in
-  `negative_prompt` at cfg 4: 4/4 featureless. Same risk for cocoons, seeds,
-  pods. (2026-10-20, pol3-card-art-v1/-v2)
 
-[... 60+ further lessons cut ...]
+[... cut: the remaining lessons and the SVG redraw workflow ...]

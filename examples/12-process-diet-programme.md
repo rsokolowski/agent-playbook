@@ -1,4 +1,4 @@
-<!-- Full file: source `docs/superpowers/specs/2026-11-09-process-diet-programme.md` in the private Umiesz repo, as of 2026-11-09. Hostnames, internal paths and logins redacted. -->
+<!-- Full file: source `docs/superpowers/specs/2026-11-09-process-diet-programme.md` in the private Umiesz repo, origin/main 8bc60efa4e (2026-12-08). Hostnames, internal paths and logins redacted. -->
 
 # Process diet programme (2026-11-09)
 
@@ -83,7 +83,7 @@ Rulings: `2026-11-09-ruling-tiers`, `-dated-specs-are-records`, `-agent-memory-b
 
 Ruling `2026-11-09-dead-weight-out-of-tree`. Remove from the tree: `qa-reports/` of shipped deliveries,
 unreferenced audit data under `docs/`, done/stale ledger rows. Before each removal, grep docs, tests, scripts
-and skills for readers; anything read stays. `docs/licensed/` stays.
+and skills for readers; anything read stays.
 
 ### Track C — copy one home (several PRs)
 
