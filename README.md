@@ -2,7 +2,7 @@
 
 How I build [Umiesz](https://umiesz.com) with agents doing most of the work, mostly without me watching.
 
-Umiesz is an adaptive learning platform for Polish primary-school children (klasy 1–8: maths, Polish, science, history, physics). It is live and in early launch: 37 registered families, most of them organic, daily active users, and 500+ Google Search clicks per 28 days.
+Umiesz is an adaptive learning platform for Polish primary-school children (klasy 1–8). It is live and in early launch: tens of registered families, most of them organic, daily active users, and 500+ Google Search clicks per 28 days.
 
 The user numbers are small. The engineering throughput is not, and this repo is about the process that produces it.
 
@@ -33,12 +33,12 @@ All numbers come from the private repo and its GitHub project as of early Decemb
 | Issues closed | 1,700+ (feedback, QA rework, CI failures, follow-ups) |
 | Rulings | 1,427 files in `docs/decisions/`: my decisions, written so agents can find them; 599 of them came from decision pages |
 | Unattended loops | issue agent (every 2 min), QA validator (every 10 min), usage review over anonymised usage data, memory compaction |
-| Course content | 8 grades × several subjects. Each course goes through generators, a 12,000-line validator, AI text layers with a separate reviewer, child-persona QA walks and a human review panel |
+| Course content | Work in progress: 22 courses across klasy 1–7 (maths, Polish, science, history, physics) at different stages, from live to in development; not every grade or subject is covered yet. Each course goes through generators, a 12,000-line validator, AI text layers with a separate reviewer, child-persona QA walks and a human review panel |
 
 ## Principles
 
 1. **My attention is the scarcest resource.** Machines vouch for everything they can. I am the last step, aimed only at what they cannot judge. The audio design says it directly: "a transcriber artefact must never consume it" ([docs/03-audio.md](docs/03-audio.md)).
-2. **Every move of the line is backed by a measurement, and re-measured when the models change.** Model routing comes from replayed repo tasks with hidden tests and blind judges, not from impressions. When GLM-5.4 shipped I re-ran the same evaluation, and the routing changed ([examples/04](examples/04-external-coding-models-evaluation.md)).
+2. **Every move of the line is backed by a measurement, and re-measured when the models change.** Model routing comes from replayed repo tasks with hidden tests and blind judges, not from impressions. A local Qwen was tested the same way and kept only as a pre-filter. When GLM-5.4 shipped I re-ran the same evaluation, and the routing changed ([examples/04](examples/04-external-coding-models-evaluation.md)).
 3. **Human judgement becomes an artifact.** A ruling left in a chat gets asked again. So every decision I make becomes a searchable file, and every picture I reject becomes a lesson in the image skill. The error categories in the review panel were mined from 1,500 past fixes.
 4. **The line moves both ways.** Automation that keeps passing gets more trust. Automation that misses gets a stricter check, or a human again.
 5. **Enforce with checks, not prose.** Only agents read this repo, so a rule an agent might forget becomes a hook, a test or a CI gate. The instruction file shrinks to a pointer ([examples/09](examples/09-bash_guard.py)).

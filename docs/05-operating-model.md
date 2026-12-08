@@ -94,6 +94,26 @@ GLM ran inside Claude Code itself, so the run isolates the model rather than mod
 
 The rule that came out: implement yes; review, walk and child-facing maths no.
 
+**Local Qwen, September 2026.** Free local tokens made a self-hosted model worth testing for offload: Qwen3.8-27B served with vLLM on my desktop GPU (RTX 3090), run through Qwen Code on the same arms.
+
+| Result (2026-09-14/15) | Qwen3.8-27B (local) |
+|---|---|
+| Code | 5 solved / 1 partial / 1 failed; it hit the context wall twice on a 6,000-line file |
+| Authoring vs committed Claude text | 19–29 |
+| Reviewer reject-recall | 0.22 (precision 0.86) |
+
+Operating it taught its own lessons. The default `reasoning_effort` (xhigh) was 84× slower on trivial prompts (243 s vs 3 s). Long single-shot briefs came back with empty content and `finish_reason: stop` 3 times out of 3, while the same task succeeded through an agent harness.
+
+Then I asked it a narrower question: could it audit all 2,574 AI-generated second hints in the klasa-4 maths course for semantic defects that the deterministic gate cannot see (indirect answer leaks, restating instead of narrowing, above-grade wording)?
+
+- The prompt was calibrated on 40 cases over three revisions. Version 2 added an operational leak test ("if the child answers the hint's question, what do they hold?").
+- Version 3 dropped the model's self-reported confidence. It came back "high" on 40 of 40 and carried no signal.
+- Two independent passes: all 2,574, then a re-audit of the ~300 that flagged.
+
+The verdict: **useful as a pre-filter for one well-defined defect class, not as a judge.** Its flags became a worklist for four Opus lanes, which rewrote 170 hints, each reviewed before merge. Two new deterministic validator rules (`gendered_past`, `continuation_opener`) made the mechanical classes impossible to ship again.
+
+On 2026-09-21 I decommissioned the local text endpoint and gave the GPU to Qwen-Image instead. That is where a local model paid off ([02-images.md](02-images.md)). The September run also covered the Muse CLI; its data-sharing terms ruled it out for this repo's content whatever the scores.
+
 **On 2026-11-23 GLM-5.4 shipped, and I re-ran all three arms on the same tasks.**
 
 | | glm-5.4 | glm-5.3-flash |
